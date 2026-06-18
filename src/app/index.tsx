@@ -1,98 +1,104 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { colors, spacing } from '@/lib/colors';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+function Step({ n, title, body }: { n: string; title: string; body: string }) {
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <View style={styles.step}>
+      <View style={styles.stepNum}>
+        <Text style={styles.stepNumText}>{n}</Text>
+      </View>
+      <View style={styles.stepBody}>
+        <Text style={styles.stepTitle}>{title}</Text>
+        <Text style={styles.stepText}>{body}</Text>
+      </View>
+    </View>
   );
 }
 
-export default function HomeScreen() {
+export default function Home() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.emoji}>🎬</Text>
+        <Text style={styles.title}>Make a 90-second reel</Text>
+        <Text style={styles.subtitle}>
+          Pick your photos and videos — we time the photos automatically so everything fits into 90
+          seconds.
+        </Text>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+        <View style={styles.steps}>
+          <Step n="1" title="Pick photos & videos" body="Choose anything from your gallery, in any order." />
+          <Step
+            n="2"
+            title="Photos get timed for you"
+            body="Videos keep their full length. Photos fill the rest of the 90 seconds — or set them all with one number."
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
+          <Step
+            n="3"
+            title="Save, then add your song"
+            body="Save the reel to your phone, open Instagram, and add your trending song the usual way."
           />
-        </ThemedView>
+        </View>
+      </ScrollView>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
+        <Pressable style={styles.cta} onPress={() => router.push('/select')}>
+          <Text style={styles.ctaText}>Create a reel</Text>
+        </Pressable>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
+  container: { flex: 1, backgroundColor: colors.bg },
+  content: { padding: spacing.lg, gap: spacing.md },
+  emoji: { fontSize: 56, textAlign: 'center', marginTop: spacing.lg },
   title: {
+    color: colors.text,
+    fontSize: 30,
+    fontWeight: '900',
     textAlign: 'center',
   },
-  code: {
-    textTransform: 'uppercase',
+  subtitle: {
+    color: colors.textMuted,
+    fontSize: 16,
+    lineHeight: 23,
+    textAlign: 'center',
+    paddingHorizontal: spacing.sm,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  steps: { gap: spacing.md, marginTop: spacing.lg },
+  step: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
+  stepNum: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  stepNumText: { color: '#FFFFFF', fontWeight: '900', fontSize: 16 },
+  stepBody: { flex: 1 },
+  stepTitle: { color: colors.text, fontSize: 17, fontWeight: '700' },
+  stepText: { color: colors.textMuted, fontSize: 14, lineHeight: 20, marginTop: 2 },
+  footer: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    backgroundColor: colors.bg,
+  },
+  cta: {
+    backgroundColor: colors.accent,
+    paddingVertical: 16,
+    borderRadius: 16,
+    alignItems: 'center',
+  },
+  ctaText: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
 });

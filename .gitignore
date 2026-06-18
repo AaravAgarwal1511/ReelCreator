@@ -41,3 +41,11 @@ example
 # generated native folders
 /ios
 /android
+
+# build artifacts (local EAS builds, app bundles)
+*.apk
+*.aab
+*.ipa
+
+# Part A validation artifacts (throwaway test reels)
+test-output/
